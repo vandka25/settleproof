@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Render docs/demo.mp4 from one real, continuous terminal run.
+"""Render docs/demo.mp4, 75-90s, one real continuous run.
 
-The commands below actually execute, in order, in a fresh clone:
-git clone, node judge/run.mjs, node judge/blind.mjs, then live
-Horizon testnet reads of the three settlement loops. Their real
-output is typeset as a terminal session and piped to ffmpeg.
-Nothing is mocked; if a command fails the script stops.
+Structure follows the winner-video verdict (WINNER-VIDEO-22DEC.md):
+problem card, live proof page data, terminal judge run, end card.
+Commands actually execute in a fresh clone; loop status is read
+live from Horizon testnet at render time. Nothing is mocked; if a
+command or fetch fails the script stops.
 """
 import json
 import shutil
@@ -30,13 +30,14 @@ MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 MONO_B = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+CONTRACT = "CBY4G7DDQL6WZUT5USXHGJXH3XFT2W2W5QSCFQQ2Z6EOHBKZAT36WUOS"
 
 LOOPS = [
-    ("Job 1  PAID      honest work, 5 testnet XLM",
+    ("PAID", "Job 1 — honest work paid, 5 testnet XLM",
      "b361ab2b8583b2874f1f142655d369ca837bfc6832a85470f83b8ce16411ac85"),
-    ("Job 2  REFUNDED  bad work rejected, 4 testnet XLM",
+    ("REFUNDED", "Job 2 — bad work rejected + refunded, 4 testnet XLM",
      "2ea34e8944b6d1635a369464ecf34b0c5c8478ad1fdc0698cf98b114e07131c6"),
-    ("Job 3  REFUNDED  missed deadline, 3 testnet XLM",
+    ("REFUNDED", "Job 3 — missed deadline refunded, 3 testnet XLM",
      "61fd5626bc9ef0968e99adf5fdb34b197dba2afdc71fc9461124d1d5e6721c07"),
 ]
 
@@ -50,8 +51,26 @@ def run(cmd, cwd=None):
     return [ln for ln in out.splitlines() if ln.strip()]
 
 
+def fetch_loops():
+    loops = []
+    for tag, label, tx in LOOPS:
+        t = None
+        for attempt in range(5):
+            try:
+                with urllib.request.urlopen(
+                        f"https://horizon-testnet.stellar.org/"
+                        f"transactions/{tx}", timeout=30) as r:
+                    t = json.load(r)
+                break
+            except Exception:
+                if attempt == 4:
+                    raise
+        assert t["successful"] is True, tx
+        loops.append((tag, label, tx, t["ledger"]))
+    return loops
+
+
 def collect():
-    """One continuous run. Returns list of (kind, text) lines."""
     if WORK.exists():
         shutil.rmtree(WORK)
     lines = [("cmd", "git clone https://github.com/vandka25/settleproof")]
@@ -63,17 +82,6 @@ def collect():
     lines += [("out", ln) for ln in run(["node", "judge/run.mjs"], WORK)]
     lines.append(("cmd", "node judge/blind.mjs"))
     lines += [("out", ln) for ln in run(["node", "judge/blind.mjs"], WORK)]
-    lines.append(("cmd", "# proof page: vandka25.github.io/settleproof"))
-    lines.append(("cmd", "# live Horizon testnet check, three loops"))
-    for label, tx in LOOPS:
-        with urllib.request.urlopen(
-                f"https://horizon-testnet.stellar.org/transactions/{tx}",
-                timeout=30) as r:
-            t = json.load(r)
-        lines.append(("out", label))
-        lines.append(("out", f"  tx {tx[:16]}...{tx[-8:]}  "
-                             f"successful={str(t['successful']).lower()}"
-                             f"  ledger {t['ledger']}"))
     return lines
 
 
@@ -92,98 +100,140 @@ def wrap(text, limit=68):
     return out
 
 
-def frame_title(draw_fonts):
+def F(path, size):
+    return ImageFont.truetype(path, size)
+
+
+def frame_problem(step):
+    """8s problem card, text reveals in steps."""
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    f_big, f_sub, f_num, f_lab = draw_fonts
-    d.text((80, 120), "SettleProof", font=f_big, fill=INK)
-    d.text((84, 215), "Agent work paid only after proof.",
-           font=f_sub, fill=MUTED)
-    d.text((84, 262), "Stellar escrow + deterministic verifier.",
-           font=f_sub, fill=MUTED)
-    cards = [("20/20", "honest work paid", ACC),
-             ("0/20", "bad work paid", ACC),
-             ("20/20", "bad work paid by naive baseline", BAD)]
-    x = 80
-    for num, lab, col in cards:
-        d.rounded_rectangle([x, 380, x + 350, 560], 18, fill=CARD)
-        d.text((x + 28, 405), num, font=f_num, fill=col)
-        for i, ln in enumerate(wrap(lab, 24)):
-            d.text((x + 28, 485 + i * 32), ln, font=f_lab, fill=MUTED)
-        x += 375
-    d.text((84, 620), "One continuous run: clone, judge, chain proof.",
-           font=f_lab, fill=MUTED)
+    d.text((80, 90), "SettleProof", font=F(SANS_B, 72), fill=ACC)
+    lines = [
+        ("Small businesses hire AI agents to reconcile invoices.", INK),
+        ("Today the agent gets paid on submit —", INK),
+        ("before anyone proves the work is correct.", BAD),
+        ("SettleProof escrows the money on Stellar and pays", INK),
+        ("only after a deterministic verifier proves the result.", ACC),
+    ]
+    y = 230
+    for i, (text, col) in enumerate(lines):
+        if i < step:
+            d.text((80, y), text, font=F(SANS, 38), fill=col)
+        y += 62
+    if step >= 5:
+        d.text((80, 590), "Bad work cannot get paid. Watch the proof.",
+               font=F(SANS_B, 36), fill=MUTED)
     return img
 
 
-def frame_term(lines, shown, fonts):
+def frame_frontend(loops, shown):
+    """Proof page segment: live Horizon data, cards appear in order."""
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    f_cmd, f_out, f_head = fonts
+    d.rounded_rectangle([40, 32, W - 40, H - 32], 16, fill=(13, 18, 38),
+                        outline=(38, 48, 86), width=2)
+    d.text((72, 54), "vandka25.github.io/settleproof",
+           font=F(MONO_B, 30), fill=ACC)
+    d.text((72, 102), "Live proof page — three settled loops, read back "
+           "from chain", font=F(SANS, 28), fill=MUTED)
+    y = 168
+    for i, (tag, label, tx, ledger) in enumerate(loops):
+        if i >= shown:
+            break
+        col = ACC if tag == "PAID" else BAD
+        d.rounded_rectangle([72, y, W - 72, y + 140], 14, fill=CARD)
+        d.rounded_rectangle([96, y + 22, 96 + 22 + len(tag) * 17, y + 62],
+                            8, fill=(19, 78, 74) if tag == "PAID"
+                            else (76, 5, 25))
+        d.text((108, y + 27), tag, font=F(SANS_B, 26), fill=col)
+        d.text((96, y + 68), label, font=F(SANS_B, 30), fill=INK)
+        d.text((620, y + 24), f"ledger {ledger}  successful=true",
+               font=F(MONO, 24), fill=MUTED)
+        d.text((96, y + 108), f"tx {tx[:24]}...{tx[-12:]}",
+               font=F(MONO, 23), fill=MUTED)
+        y += 158
+    if shown >= 3:
+        d.text((72, 640), "Every hash is clickable on the live page. "
+               "No wallet needed.", font=F(SANS, 28), fill=MUTED)
+    return img
+
+
+def frame_term(lines, shown):
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
     d.rounded_rectangle([40, 36, W - 40, H - 36], 16, fill=(8, 12, 26),
                         outline=(38, 48, 86), width=2)
-    d.text((72, 56), "settleproof — live terminal run", font=f_head,
-           fill=MUTED)
-    visible = lines[max(0, shown - 15):shown]
+    d.text((72, 56), "settleproof — one command, keyless, offline",
+           font=F(SANS, 26), fill=MUTED)
+    visible = lines[max(0, shown - 14):shown]
     y = 116
     for kind, text in visible:
         if kind == "cmd":
-            d.text((72, y), "$ " + text, font=f_cmd, fill=ACC)
+            d.text((72, y), "$ " + text, font=F(MONO_B, 27), fill=ACC)
         else:
             col = INK
-            if "bad work paid:" in text and "0/20" in text:
+            if "bad work paid" in text and "0/20" in text:
                 col = ACC
             if "baseline" in text:
                 col = BAD
-            d.text((72, y), text, font=f_out, fill=col)
-        y += 38
+            if "honest work paid" in text:
+                col = ACC
+            d.text((72, y), text, font=F(MONO, 27), fill=col)
+        y += 40
     return img
 
 
-def frame_end(fonts):
+def frame_end():
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    f_big, f_sub, f_num, f_lab = fonts
-    f_big = ImageFont.truetype(SANS_B, 68)
-    f_num = ImageFont.truetype(SANS_B, 56)
-    d.text((80, 130), "Bad work cannot get paid.", font=f_big, fill=INK)
-    d.text((84, 225), "Honest 20/20. Bad 0/20. Baseline 20/20.",
-           font=f_sub, fill=ACC)
-    d.text((84, 300), "Three testnet loops settled and read back:",
-           font=f_sub, fill=MUTED)
-    d.text((84, 355), "paid, rejected + refunded, deadline refunded.",
-           font=f_sub, fill=MUTED)
-    d.text((84, 470), "vandka25.github.io/settleproof", font=f_num,
+    d.text((80, 80), "Bad work cannot get paid.", font=F(SANS_B, 64),
            fill=INK)
-    d.text((84, 560), "github.com/vandka25/settleproof", font=f_lab,
-           fill=MUTED)
-    d.text((84, 605), "Testnet only. Reproduce: node judge/run.mjs",
-           font=f_lab, fill=MUTED)
+    d.text((84, 175), "Honest 20/20.  Bad 0/20.  Naive baseline 20/20.",
+           font=F(SANS_B, 38), fill=ACC)
+    d.text((84, 250), "Escrow contract, Stellar testnet:",
+           font=F(SANS, 30), fill=MUTED)
+    d.text((84, 292), CONTRACT[:28], font=F(MONO_B, 34), fill=INK)
+    d.text((84, 338), CONTRACT[28:], font=F(MONO_B, 34), fill=INK)
+    d.text((84, 430), "vandka25.github.io/settleproof",
+           font=F(SANS_B, 48), fill=INK)
+    d.text((84, 510), "github.com/vandka25/settleproof",
+           font=F(SANS, 34), fill=MUTED)
+    d.text((84, 575), "Reproduce it yourself:  node judge/run.mjs",
+           font=F(MONO_B, 32), fill=ACC)
+    d.text((84, 640), "Testnet only. No real funds.",
+           font=F(SANS, 28), fill=MUTED)
     return img
 
 
 def main():
+    loops = fetch_loops()
     lines = []
     for kind, text in collect():
-        for part in wrap(text if kind == "out" else text, 66):
+        for part in wrap(text, 66):
             lines.append((kind, part))
-    title_fonts = (ImageFont.truetype(SANS_B, 84),
-                   ImageFont.truetype(SANS, 36),
-                   ImageFont.truetype(SANS_B, 64),
-                   ImageFont.truetype(SANS, 26))
-    term_fonts = (ImageFont.truetype(MONO_B, 27),
-                  ImageFont.truetype(MONO, 27),
-                  ImageFont.truetype(SANS, 24))
 
-    # Timeline: title 3.5s, each line 0.85s (commands 1.3s), hold
-    # full terminal 4s, end card 5s.
-    schedule = [(frame_title(title_fonts), 3.5)]
+    schedule = []
+    # 1. Problem card 8s, reveal steps.
+    for step, secs in [(2, 2.0), (3, 2.0), (5, 2.5), (6, 1.5)]:
+        schedule.append((frame_problem(step), secs))
+    # 2. Frontend live segment ~22s.
+    schedule.append((frame_frontend(loops, 0), 3.0))
+    for shown in (1, 2, 3):
+        schedule.append((frame_frontend(loops, shown), 6.5))
+    schedule.append((frame_frontend(loops, 3), 2.5))
+    # 3. Terminal judge run.
     for i in range(1, len(lines) + 1):
         kind = lines[i - 1][0]
-        schedule.append((frame_term(lines, i, term_fonts),
-                         1.3 if kind == "cmd" else 0.85))
-    schedule.append((frame_term(lines, len(lines), term_fonts), 4.0))
-    schedule.append((frame_end(title_fonts), 5.0))
+        schedule.append((frame_term(lines, i),
+                         1.9 if kind == "cmd" else 1.35))
+    schedule.append((frame_term(lines, len(lines)), 4.0))
+    # 4. End card.
+    schedule.append((frame_end(), 8.0))
+
+    total = sum(s for _, s in schedule)
+    print(f"planned duration {total:.1f}s lines={len(lines)}")
+    assert 75 <= total <= 90, total
 
     proc = subprocess.Popen(
         ["ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -192,18 +242,15 @@ def main():
          "-movflags", "+faststart", str(OUT)],
         stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL)
-    total = 0.0
     for img, secs in schedule:
         raw = img.tobytes()
         for _ in range(int(secs * FPS)):
             proc.stdin.write(raw)
-        total += secs
     proc.stdin.close()
     proc.wait()
     if proc.returncode != 0:
         sys.exit("ffmpeg failed")
-    print(f"wrote {OUT} lines={len(lines)} duration~{total:.1f}s "
-          f"bytes={OUT.stat().st_size}")
+    print(f"wrote {OUT} duration~{total:.1f}s bytes={OUT.stat().st_size}")
 
 
 if __name__ == "__main__":
