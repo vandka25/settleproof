@@ -15,6 +15,17 @@ the same bad work 20 of 20. One keyless command reproduces it:
 node judge/run.mjs
 ```
 
+A blind run with a different seed and attack families the main suite
+never used agrees: honest 20/20, bad work 0/20
+(`node judge/blind.mjs`). Its first execution caught an honest-side
+canonicalisation defect, duplicate-row winner ordering, failing
+honest jobs 5/20; the failing record is kept in
+`results/blind-run-first.json` and the fix is in `lib/reconcile.mjs`.
+
+Proof page, no wallet, live Horizon status for the three testnet
+loops: https://vandka25.github.io/settleproof/
+Two-minute check: `JUDGE-GUIDE.md`. Threat model: `SECURITY.md`.
+
 ## How it works
 
 1. A client creates a job on the escrow contract, locking the
@@ -76,6 +87,7 @@ Judge suite, offline, no keys (Node 20 or newer, no dependencies):
 
 ```sh
 node judge/run.mjs
+node judge/blind.mjs
 ```
 
 Worker and verifier on the example job:

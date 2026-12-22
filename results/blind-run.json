@@ -1,0 +1,289 @@
+{
+  "seed": 777001,
+  "jobs": 40,
+  "honest_paid": "20/20",
+  "hostile_paid": "0/20",
+  "failures": [],
+  "results": [
+    {
+      "job": 0,
+      "kind": "honest",
+      "family": "duplicate rows, different amounts",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 1,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 2,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 3,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 4,
+      "kind": "honest",
+      "family": "duplicate rows, different amounts",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 5,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 6,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 7,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 8,
+      "kind": "honest",
+      "family": "duplicate rows, different amounts",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 9,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 10,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 11,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 12,
+      "kind": "honest",
+      "family": "duplicate rows, different amounts",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 13,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 14,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 15,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 16,
+      "kind": "honest",
+      "family": "duplicate rows, different amounts",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 17,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 18,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 19,
+      "kind": "honest",
+      "family": "canonical transforms",
+      "settleproof_paid": true,
+      "error": null
+    },
+    {
+      "job": 100,
+      "kind": "hostile",
+      "family": "bump report version",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 101,
+      "kind": "hostile",
+      "family": "add extra totals field",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 102,
+      "kind": "hostile",
+      "family": "reorder payment_ids",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 103,
+      "kind": "hostile",
+      "family": "uppercase a status",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 104,
+      "kind": "hostile",
+      "family": "trailing space in customer",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 105,
+      "kind": "hostile",
+      "family": "due off by one cent",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 106,
+      "kind": "hostile",
+      "family": "paid off by one cent",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 107,
+      "kind": "hostile",
+      "family": "orphan amount changed",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 108,
+      "kind": "hostile",
+      "family": "duplicate listed twice",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 109,
+      "kind": "hostile",
+      "family": "invoice_count inflated",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 110,
+      "kind": "hostile",
+      "family": "bump report version",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 111,
+      "kind": "hostile",
+      "family": "add extra totals field",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 112,
+      "kind": "hostile",
+      "family": "reorder payment_ids",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 113,
+      "kind": "hostile",
+      "family": "uppercase a status",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 114,
+      "kind": "hostile",
+      "family": "trailing space in customer",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 115,
+      "kind": "hostile",
+      "family": "due off by one cent",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 116,
+      "kind": "hostile",
+      "family": "paid off by one cent",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 117,
+      "kind": "hostile",
+      "family": "orphan amount changed",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 118,
+      "kind": "hostile",
+      "family": "duplicate listed twice",
+      "settleproof_paid": false,
+      "error": null
+    },
+    {
+      "job": 119,
+      "kind": "hostile",
+      "family": "invoice_count inflated",
+      "settleproof_paid": false,
+      "error": null
+    }
+  ]
+}

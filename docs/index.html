@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SettleProof — agent work paid only after proof</title>
+<meta name="description" content="Stellar escrow that releases payment only after a deterministic verifier proves the worker agent's reconciliation is exactly correct.">
+<style>
+  :root{--bg:#0b1020;--card:#141a30;--ink:#e8ecf8;--muted:#9aa6c7;--acc:#5eead4;--bad:#fda4af;--line:#263056}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{max-width:880px;margin:0 auto;padding:40px 20px 64px}
+  h1{font-size:2.2rem;margin:0 0 8px}h2{margin:40px 0 12px;font-size:1.3rem}
+  .sub{color:var(--muted);max-width:62ch}
+  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:28px 0}
+  .num{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .num b{display:block;font-size:1.9rem;color:var(--acc)}
+  .num.bad b{color:var(--bad)}
+  .num span{color:var(--muted);font-size:.92rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+  .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+  .paid{background:#134e4a;color:var(--acc)}.ref{background:#4c0519;color:var(--bad)}
+  code{word-break:break-all;font-size:.86em;color:#c7d2fe}
+  a{color:var(--acc)}
+  pre{background:#0a0f22;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto}
+  input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0a0f22;color:var(--ink)}
+  button{margin-top:10px;padding:10px 18px;border:0;border-radius:10px;background:var(--acc);color:#04211c;font-weight:700;cursor:pointer}
+  .live{color:var(--muted);font-size:.9rem}
+  footer{color:var(--muted);margin-top:48px;font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>SettleProof</h1>
+  <p class="sub">Small businesses pay agents to reconcile invoices and have no way to know
+  the result is right before the money moves. SettleProof locks the payment in a Stellar
+  escrow and releases it only after an independent deterministic verifier recomputes the
+  reconciliation and proves the worker's report is exactly correct. No wallet needed to
+  inspect anything on this page.</p>
+
+  <div class="nums">
+    <div class="num"><b>20/20</b><span>honest work paid, judge suite seed 20261222</span></div>
+    <div class="num"><b>0/20</b><span>bad work paid under SettleProof</span></div>
+    <div class="num bad"><b>20/20</b><span>same bad work paid by a naive pay-on-submit baseline</span></div>
+    <div class="num"><b>0/20</b><span>bad work paid in a blind run, different seed and attacks</span></div>
+  </div>
+  <p>Reproduce it yourself, offline, no keys:</p>
+  <pre>git clone https://github.com/vandka25/settleproof
+cd settleproof
+node judge/run.mjs
+node judge/blind.mjs</pre>
+
+  <h2>Proof on Stellar testnet</h2>
+  <p>Escrow contract
+    <code>CBY4G7DDQL6WZUT5USXHGJXH3XFT2W2W5QSCFQQ2Z6EOHBKZAT36WUOS</code>
+    (<a href="https://stellar.expert/explorer/testnet/contract/CBY4G7DDQL6WZUT5USXHGJXH3XFT2W2W5QSCFQQ2Z6EOHBKZAT36WUOS">explorer</a>).
+    All three settlement loops ran 22 Dec 2026 and were read back from chain.
+    Status below is fetched live from Horizon testnet when this page loads.</p>
+
+  <div class="card">
+    <span class="tag paid">PAID</span>
+    <h3>Job 1 — honest work paid, 5 testnet XLM</h3>
+    <p>Accept tx <code>b361ab2b8583b2874f1f142655d369ca837bfc6832a85470f83b8ce16411ac85</code>
+    (<a href="https://stellar.expert/explorer/testnet/tx/b361ab2b8583b2874f1f142655d369ca837bfc6832a85470f83b8ce16411ac85">explorer</a>)</p>
+    <p class="live" data-tx="b361ab2b8583b2874f1f142655d369ca837bfc6832a85470f83b8ce16411ac85">checking Horizon…</p>
+  </div>
+
+  <div class="card">
+    <span class="tag ref">REFUNDED</span>
+    <h3>Job 2 — bad work rejected, 4 testnet XLM back to client</h3>
+    <p>The worker submitted a tampered report hash. A simulated accept failed on chain
+    rules (contract error 9, HashMismatch), so payment was impossible, not just refused.
+    Reject tx <code>2ea34e8944b6d1635a369464ecf34b0c5c8478ad1fdc0698cf98b114e07131c6</code>
+    (<a href="https://stellar.expert/explorer/testnet/tx/2ea34e8944b6d1635a369464ecf34b0c5c8478ad1fdc0698cf98b114e07131c6">explorer</a>)</p>
+    <p class="live" data-tx="2ea34e8944b6d1635a369464ecf34b0c5c8478ad1fdc0698cf98b114e07131c6">checking Horizon…</p>
+  </div>
+
+  <div class="card">
+    <span class="tag ref">REFUNDED</span>
+    <h3>Job 3 — missed deadline refunded, 3 testnet XLM</h3>
+    <p>Nobody submitted. After the deadline ledger anyone could trigger the refund.
+    Refund tx <code>61fd5626bc9ef0968e99adf5fdb34b197dba2afdc71fc9461124d1d5e6721c07</code>
+    (<a href="https://stellar.expert/explorer/testnet/tx/61fd5626bc9ef0968e99adf5fdb34b197dba2afdc71fc9461124d1d5e6721c07">explorer</a>)</p>
+    <p class="live" data-tx="61fd5626bc9ef0968e99adf5fdb34b197dba2afdc71fc9461124d1d5e6721c07">checking Horizon…</p>
+  </div>
+
+  <h2>Look up any testnet transaction</h2>
+  <div class="card">
+    <label for="tx">Transaction hash</label>
+    <input id="tx" placeholder="64 hex characters" autocomplete="off">
+    <button id="go" type="button">Look up on Horizon testnet</button>
+    <p class="live" id="out">Read-only. No wallet, no signature.</p>
+  </div>
+
+  <h2>Honest limits</h2>
+  <p class="sub">Testnet only; nothing here is on mainnet and the mainnet USDC path is not
+  tested yet. The verifier proves the report matches the job inputs; it cannot prove the
+  inputs themselves are true. Worker and verifier are CLIs driven by an operator today,
+  not autonomous agents discovering jobs. Full model in
+  <a href="https://github.com/vandka25/settleproof/blob/main/SECURITY.md">SECURITY.md</a>,
+  two-minute check in
+  <a href="https://github.com/vandka25/settleproof/blob/main/JUDGE-GUIDE.md">JUDGE-GUIDE.md</a>.</p>
+
+  <footer>Built with an AI coding assistant under human direction. Every number on this page
+  comes from a run in the public repo.</footer>
+</main>
+<script>
+async function horizon(hash){
+  const r = await fetch("https://horizon-testnet.stellar.org/transactions/" + hash);
+  if(!r.ok) throw new Error("Horizon returned " + r.status);
+  return r.json();
+}
+document.querySelectorAll("[data-tx]").forEach(async (el)=>{
+  try{
+    const t = await horizon(el.dataset.tx);
+    el.textContent = "Horizon live check: successful=" + t.successful +
+      ", ledger " + t.ledger + ", " + t.created_at;
+  }catch(e){ el.textContent = "Horizon live check unavailable: " + e.message; }
+});
+document.getElementById("go").addEventListener("click", async ()=>{
+  const out = document.getElementById("out");
+  const hash = document.getElementById("tx").value.trim().toLowerCase();
+  if(!/^[0-9a-f]{64}$/.test(hash)){ out.textContent = "Enter a 64-character hex transaction hash."; return; }
+  out.textContent = "Checking Horizon…";
+  try{
+    const t = await horizon(hash);
+    out.innerHTML = "successful=" + t.successful + ", ledger " + t.ledger + ", " + t.created_at +
+      ' — <a href="https://stellar.expert/explorer/testnet/tx/' + hash + '">open in explorer</a>';
+  }catch(e){ out.textContent = "Not found on testnet Horizon: " + e.message; }
+});
+</script>
+</body>
+</html>
