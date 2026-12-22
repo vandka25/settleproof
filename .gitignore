@@ -1,0 +1,7 @@
+target/
+tools/
+node_modules/
+.env
+*.secret
+keys/
+.stellar/

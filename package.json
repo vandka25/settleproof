@@ -1,0 +1,1 @@
+{"dependencies":{"@stellar/stellar-sdk":"17.5.0"},"description":"Agent work paid only after deterministic proof, escrowed on Stellar.","engines":{"node":">=20"},"name":"settleproof","private":true,"scripts":{"deploy:testnet":"node scripts/deploy-testnet.mjs"},"type":"module","version":"0.1.0"}
