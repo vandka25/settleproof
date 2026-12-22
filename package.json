@@ -1,1 +1,20 @@
-{"dependencies":{"@stellar/stellar-sdk":"17.5.0"},"description":"Agent work paid only after deterministic proof, escrowed on Stellar.","engines":{"node":">=20"},"name":"settleproof","private":true,"scripts":{"deploy:testnet":"node scripts/deploy-testnet.mjs"},"type":"module","version":"0.1.0"}
+{
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "description": "Agent work paid only after deterministic proof, escrowed on Stellar.",
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "settleproof",
+  "private": true,
+  "scripts": {
+    "judge": "node judge/run.mjs",
+    "worker": "node agent/worker.mjs examples/invoices.csv examples/payments.csv",
+    "verifier": "node agent/verifier.mjs examples/invoices.csv examples/payments.csv 15dc8c07292585d6ae5794ed7b1fec38c3521ec818aa65d975ddcd3aeb2342f3",
+    "deploy:testnet": "node scripts/deploy-testnet.mjs",
+    "loops:testnet": "node scripts/loops-testnet.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

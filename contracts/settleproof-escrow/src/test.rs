@@ -172,3 +172,203 @@ fn double_submit_and_double_pay_are_impossible() {
     );
     assert_eq!(balance(&f, &f.worker), 500);
 }
+
+#[test]
+fn zero_and_negative_amounts_are_rejected() {
+    let f = setup();
+    for amount in [0, -1, -10_000] {
+        assert_eq!(
+            f.escrow.try_create_job(
+                &f.client,
+                &f.worker,
+                &f.verifier,
+                &f.token,
+                &amount,
+                &BytesN::from_array(&f.env, &[7u8; 32]),
+                &2_000,
+            ),
+            Err(Ok(Error::AmountNotPositive))
+        );
+    }
+    assert_eq!(balance(&f, &f.client), 10_000);
+    assert_eq!(f.escrow.job_count(), 0);
+}
+
+#[test]
+fn deadline_must_be_in_the_future() {
+    let f = setup();
+    // Ledger is at 1_000 in setup; equal and past deadlines fail.
+    for deadline in [1_000, 999, 0] {
+        assert_eq!(
+            f.escrow.try_create_job(
+                &f.client,
+                &f.worker,
+                &f.verifier,
+                &f.token,
+                &500,
+                &BytesN::from_array(&f.env, &[7u8; 32]),
+                &deadline,
+            ),
+            Err(Ok(Error::DeadlineInPast))
+        );
+    }
+    assert_eq!(f.escrow.job_count(), 0);
+}
+
+#[test]
+fn unknown_job_fails_everywhere() {
+    let f = setup();
+    let hash = BytesN::from_array(&f.env, &[1u8; 32]);
+    assert_eq!(f.escrow.try_get_job(&99), Err(Ok(Error::JobNotFound)));
+    assert_eq!(
+        f.escrow.try_submit_result(&f.worker, &99, &hash),
+        Err(Ok(Error::JobNotFound))
+    );
+    assert_eq!(
+        f.escrow.try_accept(&f.verifier, &99, &hash),
+        Err(Ok(Error::JobNotFound))
+    );
+    assert_eq!(
+        f.escrow.try_reject(&f.verifier, &99, &1),
+        Err(Ok(Error::JobNotFound))
+    );
+    assert_eq!(
+        f.escrow.try_refund_expired(&99),
+        Err(Ok(Error::JobNotFound))
+    );
+}
+
+#[test]
+fn only_the_named_worker_can_submit() {
+    let f = setup();
+    let id = create(&f, 500);
+    let stranger = Address::generate(&f.env);
+    let hash = BytesN::from_array(&f.env, &[1u8; 32]);
+    assert_eq!(
+        f.escrow.try_submit_result(&stranger, &id, &hash),
+        Err(Ok(Error::NotWorker))
+    );
+    // The verifier cannot submit on the worker's behalf either.
+    assert_eq!(
+        f.escrow.try_submit_result(&f.verifier, &id, &hash),
+        Err(Ok(Error::NotWorker))
+    );
+    assert_eq!(f.escrow.get_job(&id).status, Status::Open);
+}
+
+#[test]
+fn only_the_named_verifier_can_reject() {
+    let f = setup();
+    let id = create(&f, 500);
+    let hash = BytesN::from_array(&f.env, &[1u8; 32]);
+    f.escrow.submit_result(&f.worker, &id, &hash);
+    let stranger = Address::generate(&f.env);
+    assert_eq!(
+        f.escrow.try_reject(&stranger, &id, &1),
+        Err(Ok(Error::NotVerifier))
+    );
+    assert_eq!(
+        f.escrow.try_reject(&f.worker, &id, &1),
+        Err(Ok(Error::NotVerifier))
+    );
+    assert_eq!(
+        f.escrow.try_reject(&f.client, &id, &1),
+        Err(Ok(Error::NotVerifier))
+    );
+    assert_eq!(f.escrow.get_job(&id).status, Status::Submitted);
+}
+
+#[test]
+fn accept_and_reject_before_submit_fail() {
+    let f = setup();
+    let id = create(&f, 500);
+    let hash = BytesN::from_array(&f.env, &[1u8; 32]);
+    assert_eq!(
+        f.escrow.try_accept(&f.verifier, &id, &hash),
+        Err(Ok(Error::WrongStatus))
+    );
+    assert_eq!(
+        f.escrow.try_reject(&f.verifier, &id, &1),
+        Err(Ok(Error::WrongStatus))
+    );
+    assert_eq!(balance(&f, &f.worker), 0);
+    assert_eq!(balance(&f, &f.client), 9_500);
+}
+
+#[test]
+fn refund_before_deadline_fails() {
+    let f = setup();
+    let id = create(&f, 500);
+    assert_eq!(
+        f.escrow.try_refund_expired(&id),
+        Err(Ok(Error::NotExpired))
+    );
+    // At the deadline ledger itself the worker may still submit, so
+    // refund is still too early.
+    f.env.ledger().set_sequence_number(2_000);
+    assert_eq!(
+        f.escrow.try_refund_expired(&id),
+        Err(Ok(Error::NotExpired))
+    );
+    let hash = BytesN::from_array(&f.env, &[1u8; 32]);
+    f.escrow.submit_result(&f.worker, &id, &hash);
+}
+
+#[test]
+fn settled_jobs_are_terminal() {
+    let f = setup();
+    let hash = BytesN::from_array(&f.env, &[1u8; 32]);
+
+    let paid_id = create(&f, 500);
+    f.escrow.submit_result(&f.worker, &paid_id, &hash);
+    f.escrow.accept(&f.verifier, &paid_id, &hash);
+    assert_eq!(
+        f.escrow.try_reject(&f.verifier, &paid_id, &1),
+        Err(Ok(Error::WrongStatus))
+    );
+    assert_eq!(
+        f.escrow.try_refund_expired(&paid_id),
+        Err(Ok(Error::WrongStatus))
+    );
+    assert_eq!(
+        f.escrow.try_submit_result(&f.worker, &paid_id, &hash),
+        Err(Ok(Error::WrongStatus))
+    );
+
+    let refunded_id = create(&f, 500);
+    f.escrow.submit_result(&f.worker, &refunded_id, &hash);
+    f.escrow.reject(&f.verifier, &refunded_id, &7);
+    assert_eq!(
+        f.escrow.try_accept(&f.verifier, &refunded_id, &hash),
+        Err(Ok(Error::WrongStatus))
+    );
+    assert_eq!(
+        f.escrow.try_reject(&f.verifier, &refunded_id, &1),
+        Err(Ok(Error::WrongStatus))
+    );
+    assert_eq!(
+        f.escrow.try_refund_expired(&refunded_id),
+        Err(Ok(Error::WrongStatus))
+    );
+    // Exactly one payout each way, nothing double-spent.
+    assert_eq!(balance(&f, &f.worker), 500);
+    assert_eq!(balance(&f, &f.client), 9_500);
+}
+
+#[test]
+fn jobs_are_independent() {
+    let f = setup();
+    let a = create(&f, 300);
+    let b = create(&f, 700);
+    assert_eq!(f.escrow.job_count(), 2);
+    let hash = BytesN::from_array(&f.env, &[1u8; 32]);
+    f.escrow.submit_result(&f.worker, &a, &hash);
+    f.escrow.accept(&f.verifier, &a, &hash);
+    // Paying job A must not touch job B's escrow.
+    assert_eq!(f.escrow.get_job(&b).status, Status::Open);
+    assert_eq!(balance(&f, &f.worker), 300);
+    f.env.ledger().set_sequence_number(2_001);
+    f.escrow.refund_expired(&b);
+    assert_eq!(balance(&f, &f.client), 10_000 - 300);
+    assert_eq!(balance(&f, &f.worker), 300);
+}

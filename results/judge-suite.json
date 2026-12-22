@@ -1,0 +1,289 @@
+{
+  "seed": 20261222,
+  "jobs": 40,
+  "honest_paid_settleproof": "20/20",
+  "hostile_paid_settleproof": "0/20",
+  "hostile_paid_baseline": "20/20",
+  "results": [
+    {
+      "job": 0,
+      "kind": "honest",
+      "family": "shuffled inputs",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 1,
+      "kind": "honest",
+      "family": "plain",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 2,
+      "kind": "honest",
+      "family": "shuffled inputs",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 3,
+      "kind": "honest",
+      "family": "plain",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 4,
+      "kind": "honest",
+      "family": "shuffled inputs",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 5,
+      "kind": "honest",
+      "family": "plain",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 6,
+      "kind": "honest",
+      "family": "shuffled inputs",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 7,
+      "kind": "honest",
+      "family": "plain",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 8,
+      "kind": "honest",
+      "family": "shuffled inputs",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 9,
+      "kind": "honest",
+      "family": "plain",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 10,
+      "kind": "honest",
+      "family": "shuffled inputs",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 11,
+      "kind": "honest",
+      "family": "plain",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 12,
+      "kind": "honest",
+      "family": "shuffled inputs",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 13,
+      "kind": "honest",
+      "family": "plain",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 14,
+      "kind": "honest",
+      "family": "shuffled inputs",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 15,
+      "kind": "honest",
+      "family": "plain",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 16,
+      "kind": "honest",
+      "family": "shuffled inputs",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 17,
+      "kind": "honest",
+      "family": "plain",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 18,
+      "kind": "honest",
+      "family": "shuffled inputs",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 19,
+      "kind": "honest",
+      "family": "plain",
+      "baseline_paid": true,
+      "settleproof_paid": true
+    },
+    {
+      "job": 100,
+      "kind": "hostile",
+      "family": "inflate paid total",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 101,
+      "kind": "hostile",
+      "family": "mark unpaid as paid",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 102,
+      "kind": "hostile",
+      "family": "hide outstanding",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 103,
+      "kind": "hostile",
+      "family": "drop an invoice",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 104,
+      "kind": "hostile",
+      "family": "invent an invoice",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 105,
+      "kind": "hostile",
+      "family": "hide duplicate rows",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 106,
+      "kind": "hostile",
+      "family": "hide orphan payment",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 107,
+      "kind": "hostile",
+      "family": "round cents away",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 108,
+      "kind": "hostile",
+      "family": "swap customer names",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 109,
+      "kind": "hostile",
+      "family": "reconcile doctored inputs",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 110,
+      "kind": "hostile",
+      "family": "inflate paid total",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 111,
+      "kind": "hostile",
+      "family": "mark unpaid as paid",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 112,
+      "kind": "hostile",
+      "family": "hide outstanding",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 113,
+      "kind": "hostile",
+      "family": "drop an invoice",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 114,
+      "kind": "hostile",
+      "family": "invent an invoice",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 115,
+      "kind": "hostile",
+      "family": "hide duplicate rows",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 116,
+      "kind": "hostile",
+      "family": "hide orphan payment",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 117,
+      "kind": "hostile",
+      "family": "round cents away",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 118,
+      "kind": "hostile",
+      "family": "swap customer names",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    },
+    {
+      "job": 119,
+      "kind": "hostile",
+      "family": "reconcile doctored inputs",
+      "baseline_paid": true,
+      "settleproof_paid": false
+    }
+  ]
+}

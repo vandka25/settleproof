@@ -1,0 +1,69 @@
+{
+  "network": "stellar-testnet",
+  "contractId": "CBY4G7DDQL6WZUT5USXHGJXH3XFT2W2W5QSCFQQ2Z6EOHBKZAT36WUOS",
+  "explorer": "https://stellar.expert/explorer/testnet/contract/CBY4G7DDQL6WZUT5USXHGJXH3XFT2W2W5QSCFQQ2Z6EOHBKZAT36WUOS",
+  "trueReportHash": "15dc8c07292585d6ae5794ed7b1fec38c3521ec818aa65d975ddcd3aeb2342f3",
+  "loops": {
+    "honestPaid": {
+      "jobId": 1,
+      "amountXlm": "5",
+      "createTx": "f09f73bdb3839ecee3e43fbac2b457e9b4f1526ded8dbc68297834069293af87",
+      "submitTx": "b54f6ea2645750f3043994e69befd9e4c39530ef1c1cf0e630d79ca496a0ddb0",
+      "acceptTx": "b361ab2b8583b2874f1f142655d369ca837bfc6832a85470f83b8ce16411ac85",
+      "verifierDecision": "MATCH",
+      "readBack": {
+        "status": 2,
+        "statusName": "Paid",
+        "amountStroops": "50000000",
+        "rejectReason": 0,
+        "reportHash": "15dc8c07292585d6ae5794ed7b1fec38c3521ec818aa65d975ddcd3aeb2342f3"
+      }
+    },
+    "badWorkRejected": {
+      "jobId": 2,
+      "amountXlm": "4",
+      "createTx": "37c5d57603f19dcb590ea52a5ebb8edd4b4755274c23373bb1a72e797984bee9",
+      "submitTx": "247923d90e2b8ad64afe354e805844befa19887c429a50c8b00aa4afdc205861",
+      "tamperedHash": "0531cd6c6e97a1d2e264f295e6f6aea5e2949b0e97a1d81d854cb41de570e8fa",
+      "verifierDecision": "MISMATCH",
+      "acceptSimulation": "failed as required: HostError: Error(Contract, #9)",
+      "rejectTx": "2ea34e8944b6d1635a369464ecf34b0c5c8478ad1fdc0698cf98b114e07131c6",
+      "rejectReason": 1,
+      "readBack": {
+        "status": 3,
+        "statusName": "Refunded",
+        "amountStroops": "40000000",
+        "rejectReason": 1,
+        "reportHash": "0531cd6c6e97a1d2e264f295e6f6aea5e2949b0e97a1d81d854cb41de570e8fa"
+      }
+    },
+    "deadlineRefund": {
+      "jobId": 3,
+      "amountXlm": "3",
+      "deadlineLedger": 6382568,
+      "createTx": "79572ed39e2a3f2ad3de5249c24e9647e84bba1d7b0f73c617b79a529b58641e",
+      "refundTx": "61fd5626bc9ef0968e99adf5fdb34b197dba2afdc71fc9461124d1d5e6721c07",
+      "readBack": {
+        "status": 3,
+        "statusName": "Refunded",
+        "amountStroops": "30000000",
+        "rejectReason": 0,
+        "reportHash": null
+      }
+    }
+  },
+  "balances": {
+    "before": {
+      "client": "9956.8373152",
+      "worker": "10000.0000000",
+      "verifier": "10000.0000000"
+    },
+    "after": {
+      "client": "9942.4549682",
+      "worker": "10004.5883980",
+      "verifier": "9999.9974428"
+    },
+    "note": "Native XLM balances from Horizon testnet. Deltas include transaction fees paid by each signer."
+  },
+  "ranAt": "2026-12-22T10:48:34.824Z"
+}
