@@ -24,8 +24,9 @@ honest jobs 5/20; the failing record is kept in
 
 Proof page, no wallet, live Horizon status for the three testnet
 loops: https://vandka25.github.io/settleproof/
-Demo video, 41 seconds, one continuous run (clone, judge suite,
-blind run, live Horizon check of the three loops): `docs/demo.mp4`,
+Demo video, 78 seconds: the problem, the three testnet loops with
+live Horizon status, then the judge and blind runs in a terminal:
+`docs/demo.mp4`,
 also at https://vandka25.github.io/settleproof/demo.mp4
 Two-minute check: `JUDGE-GUIDE.md`. Threat model: `SECURITY.md`.
 
